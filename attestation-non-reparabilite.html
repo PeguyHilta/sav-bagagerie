@@ -1,0 +1,1036 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Attestation de Non-Réparabilité — SAV Bagagerie</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --navy: #0f1f3d;
+    --navy-mid: #1a3260;
+    --gold: #c9a84c;
+    --gold-light: #e8c97a;
+    --cream: #f8f5ef;
+    --white: #ffffff;
+    --gray-100: #f4f2ee;
+    --gray-200: #e8e4dc;
+    --gray-400: #9b9386;
+    --gray-600: #6b6359;
+    --red: #c0392b;
+    --green: #1a6b3a;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--cream);
+    color: var(--navy);
+    min-height: 100vh;
+  }
+
+  /* ─── HEADER ─── */
+  .header {
+    background: var(--navy);
+    padding: 0;
+    position: relative;
+    overflow: hidden;
+  }
+  .header::before {
+    content: '';
+    position: absolute;
+    top: -60px; right: -60px;
+    width: 280px; height: 280px;
+    border-radius: 50%;
+    background: rgba(201,168,76,0.08);
+  }
+  .header::after {
+    content: '';
+    position: absolute;
+    bottom: -40px; left: 20%;
+    width: 160px; height: 160px;
+    border-radius: 50%;
+    background: rgba(201,168,76,0.05);
+  }
+  .header-inner {
+    max-width: 860px;
+    margin: 0 auto;
+    padding: 32px 40px 28px;
+    display: flex;
+    align-items: center;
+    gap: 24px;
+    position: relative;
+    z-index: 1;
+  }
+  .header-icon {
+    width: 56px; height: 56px;
+    background: linear-gradient(135deg, var(--gold), var(--gold-light));
+    border-radius: 14px;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+    font-size: 26px;
+  }
+  .header-text h1 {
+    font-family: 'DM Serif Display', serif;
+    font-size: 22px;
+    color: var(--white);
+    letter-spacing: 0.02em;
+    line-height: 1.2;
+  }
+  .header-text p {
+    font-size: 13px;
+    color: var(--gold-light);
+    margin-top: 4px;
+    font-weight: 300;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+  .badge {
+    margin-left: auto;
+    background: rgba(201,168,76,0.15);
+    border: 1px solid rgba(201,168,76,0.3);
+    color: var(--gold-light);
+    font-size: 11px;
+    font-weight: 500;
+    padding: 5px 12px;
+    border-radius: 20px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+
+  /* ─── PROGRESS BAR ─── */
+  .progress-bar-wrap {
+    background: var(--navy-mid);
+    padding: 0 40px;
+  }
+  .progress-steps {
+    max-width: 860px;
+    margin: 0 auto;
+    display: flex;
+    align-items: stretch;
+  }
+  .step-tab {
+    flex: 1;
+    padding: 12px 16px;
+    font-size: 11px;
+    font-weight: 500;
+    color: rgba(255,255,255,0.4);
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    text-align: center;
+    border-bottom: 2px solid transparent;
+    cursor: default;
+    transition: all 0.3s;
+    display: flex; align-items: center; justify-content: center; gap: 7px;
+  }
+  .step-tab.active {
+    color: var(--gold-light);
+    border-bottom-color: var(--gold);
+  }
+  .step-tab.done {
+    color: rgba(255,255,255,0.6);
+    border-bottom-color: rgba(201,168,76,0.3);
+  }
+  .step-num {
+    width: 18px; height: 18px;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.1);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 10px; font-weight: 600;
+    flex-shrink: 0;
+  }
+  .step-tab.active .step-num { background: var(--gold); color: var(--navy); }
+  .step-tab.done .step-num { background: rgba(201,168,76,0.4); color: var(--white); }
+
+  /* ─── MAIN ─── */
+  .main {
+    max-width: 860px;
+    margin: 0 auto;
+    padding: 36px 40px 60px;
+  }
+
+  /* ─── SECTION ─── */
+  .section {
+    display: none;
+    animation: fadeIn 0.35s ease;
+  }
+  .section.active { display: block; }
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .section-title {
+    font-family: 'DM Serif Display', serif;
+    font-size: 18px;
+    color: var(--navy);
+    margin-bottom: 6px;
+  }
+  .section-subtitle {
+    font-size: 13px;
+    color: var(--gray-400);
+    margin-bottom: 28px;
+  }
+
+  /* ─── DIVIDER ─── */
+  .divider {
+    height: 1px;
+    background: var(--gray-200);
+    margin: 28px 0;
+  }
+
+  /* ─── GRID ─── */
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 16px; }
+  @media (max-width: 600px) {
+    .grid-2, .grid-3 { grid-template-columns: 1fr; }
+    .main { padding: 24px 20px 60px; }
+    .header-inner { padding: 24px 20px 20px; }
+    .progress-bar-wrap { padding: 0 20px; }
+    .badge { display: none; }
+  }
+
+  /* ─── FIELD ─── */
+  .field { display: flex; flex-direction: column; gap: 6px; }
+  .field.full { grid-column: 1 / -1; }
+
+  label {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--gray-600);
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+  }
+  label .req { color: var(--gold); margin-left: 2px; }
+
+  input[type="text"],
+  input[type="email"],
+  input[type="date"],
+  input[type="tel"],
+  select,
+  textarea {
+    width: 100%;
+    padding: 10px 14px;
+    border: 1.5px solid var(--gray-200);
+    border-radius: 8px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    color: var(--navy);
+    background: var(--white);
+    transition: border-color 0.2s, box-shadow 0.2s;
+    outline: none;
+  }
+  input:focus, select:focus, textarea:focus {
+    border-color: var(--gold);
+    box-shadow: 0 0 0 3px rgba(201,168,76,0.12);
+  }
+  input.error, select.error, textarea.error {
+    border-color: var(--red);
+    box-shadow: 0 0 0 3px rgba(192,57,43,0.1);
+  }
+  textarea { resize: vertical; min-height: 90px; }
+  select { cursor: pointer; appearance: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='7' viewBox='0 0 12 7'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%239b9386' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 14px center;
+    padding-right: 36px;
+  }
+  .hint { font-size: 11px; color: var(--gray-400); margin-top: -2px; }
+  .err-msg { font-size: 11px; color: var(--red); display: none; }
+  .field.has-error .err-msg { display: block; }
+
+  /* ─── CHECKBOXES ─── */
+  .checkbox-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-top: 4px;
+  }
+  @media (max-width: 500px) { .checkbox-grid { grid-template-columns: 1fr; } }
+
+  .check-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 11px 14px;
+    border: 1.5px solid var(--gray-200);
+    border-radius: 8px;
+    cursor: pointer;
+    transition: border-color 0.2s, background 0.2s;
+    background: var(--white);
+  }
+  .check-item:hover { border-color: var(--gold-light); background: #fffdf7; }
+  .check-item input[type="checkbox"] { display: none; }
+  .check-box {
+    width: 18px; height: 18px; min-width: 18px;
+    border: 1.5px solid var(--gray-200);
+    border-radius: 4px;
+    background: var(--white);
+    display: flex; align-items: center; justify-content: center;
+    transition: all 0.2s;
+    margin-top: 1px;
+  }
+  .check-item.checked { border-color: var(--gold); background: #fffcf2; }
+  .check-item.checked .check-box {
+    background: var(--gold);
+    border-color: var(--gold);
+  }
+  .check-box svg { display: none; }
+  .check-item.checked .check-box svg { display: block; }
+  .check-label { font-size: 13px; color: var(--navy); line-height: 1.4; }
+
+  /* ─── DAMAGE PHOTO ─── */
+  .photo-drop {
+    border: 2px dashed var(--gray-200);
+    border-radius: 10px;
+    padding: 28px 20px;
+    text-align: center;
+    cursor: pointer;
+    transition: border-color 0.2s, background 0.2s;
+    background: var(--white);
+    position: relative;
+  }
+  .photo-drop:hover { border-color: var(--gold); background: #fffcf2; }
+  .photo-drop input[type="file"] { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+  .photo-drop-icon { font-size: 32px; margin-bottom: 8px; }
+  .photo-drop p { font-size: 13px; color: var(--gray-400); }
+  .photo-drop strong { color: var(--navy); font-weight: 500; }
+  .photo-preview {
+    display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px;
+  }
+  .photo-thumb {
+    width: 72px; height: 72px; border-radius: 8px;
+    object-fit: cover; border: 1.5px solid var(--gray-200);
+  }
+
+  /* ─── MOTIFS SECTION LABEL ─── */
+  .motifs-note {
+    background: rgba(201,168,76,0.08);
+    border-left: 3px solid var(--gold);
+    padding: 10px 14px;
+    border-radius: 0 6px 6px 0;
+    font-size: 12px;
+    color: var(--gray-600);
+    margin-bottom: 12px;
+  }
+
+  /* ─── SUMMARY PREVIEW ─── */
+  .preview-card {
+    background: var(--white);
+    border: 1.5px solid var(--gray-200);
+    border-radius: 12px;
+    overflow: hidden;
+  }
+  .preview-header {
+    background: var(--navy);
+    padding: 16px 22px;
+    display: flex; align-items: center; gap: 14px;
+  }
+  .preview-header-icon { font-size: 22px; }
+  .preview-header h3 {
+    font-family: 'DM Serif Display', serif;
+    color: var(--white);
+    font-size: 16px;
+  }
+  .preview-header p { font-size: 11px; color: var(--gold-light); margin-top: 2px; }
+  .preview-body { padding: 20px 22px; }
+  .preview-row {
+    display: flex; justify-content: space-between;
+    padding: 7px 0;
+    border-bottom: 1px solid var(--gray-100);
+    font-size: 13px;
+  }
+  .preview-row:last-child { border-bottom: none; }
+  .preview-row .pk { color: var(--gray-400); font-weight: 500; }
+  .preview-row .pv { color: var(--navy); font-weight: 400; text-align: right; max-width: 60%; }
+  .preview-tags { display: flex; flex-wrap: wrap; gap: 6px; justify-content: flex-end; }
+  .preview-tag {
+    background: rgba(192,57,43,0.08);
+    color: var(--red);
+    border: 1px solid rgba(192,57,43,0.2);
+    font-size: 11px; font-weight: 500;
+    padding: 3px 9px; border-radius: 20px;
+  }
+
+  /* ─── EMAIL PREVIEW ─── */
+  .email-preview-box {
+    background: var(--gray-100);
+    border-radius: 10px;
+    padding: 18px 20px;
+    margin-top: 20px;
+  }
+  .email-preview-box h4 {
+    font-size: 12px; font-weight: 600; color: var(--gray-600);
+    text-transform: uppercase; letter-spacing: 0.05em;
+    margin-bottom: 12px;
+    display: flex; align-items: center; gap: 7px;
+  }
+  .email-preview-box h4::before { content: '✉'; }
+  .email-subject { font-size: 13px; font-weight: 600; color: var(--navy); margin-bottom: 8px; }
+  .email-body { font-size: 12px; color: var(--gray-600); line-height: 1.7; }
+
+  /* ─── BUTTONS ─── */
+  .btn-row {
+    display: flex; gap: 12px; justify-content: flex-end;
+    margin-top: 36px;
+    padding-top: 20px;
+    border-top: 1px solid var(--gray-200);
+  }
+  .btn {
+    padding: 11px 26px;
+    border-radius: 8px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    border: none;
+    display: flex; align-items: center; gap: 8px;
+    transition: all 0.2s;
+  }
+  .btn-secondary {
+    background: var(--white);
+    border: 1.5px solid var(--gray-200);
+    color: var(--gray-600);
+  }
+  .btn-secondary:hover { border-color: var(--gray-400); color: var(--navy); }
+  .btn-primary {
+    background: var(--navy);
+    color: var(--white);
+  }
+  .btn-primary:hover { background: var(--navy-mid); transform: translateY(-1px); box-shadow: 0 4px 12px rgba(15,31,61,0.25); }
+  .btn-danger {
+    background: linear-gradient(135deg, #c0392b, #e74c3c);
+    color: var(--white);
+    font-size: 15px; padding: 13px 32px;
+  }
+  .btn-danger:hover { transform: translateY(-1px); box-shadow: 0 4px 14px rgba(192,57,43,0.35); }
+
+  /* ─── SUCCESS STATE ─── */
+  .success-screen {
+    display: none;
+    text-align: center;
+    padding: 60px 20px;
+    animation: fadeIn 0.5s ease;
+  }
+  .success-screen.visible { display: block; }
+  .success-icon {
+    width: 80px; height: 80px;
+    background: linear-gradient(135deg, var(--green), #27ae60);
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 36px;
+    margin: 0 auto 24px;
+    box-shadow: 0 8px 24px rgba(26,107,58,0.25);
+  }
+  .success-screen h2 {
+    font-family: 'DM Serif Display', serif;
+    font-size: 26px;
+    color: var(--navy);
+    margin-bottom: 10px;
+  }
+  .success-screen p { font-size: 14px; color: var(--gray-400); margin-bottom: 6px; }
+  .success-ref {
+    display: inline-block;
+    margin: 20px auto;
+    background: var(--navy);
+    color: var(--gold-light);
+    font-family: monospace;
+    font-size: 18px;
+    letter-spacing: 0.1em;
+    padding: 10px 24px;
+    border-radius: 8px;
+  }
+  .success-actions { display: flex; gap: 14px; justify-content: center; margin-top: 30px; flex-wrap: wrap; }
+  .btn-outline {
+    background: var(--white);
+    border: 1.5px solid var(--navy);
+    color: var(--navy);
+    padding: 10px 22px; border-radius: 8px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px; font-weight: 500;
+    cursor: pointer; transition: all 0.2s;
+    display: flex; align-items: center; gap: 7px;
+  }
+  .btn-outline:hover { background: var(--navy); color: var(--white); }
+
+  /* ─── PRINT STYLES ─── */
+  @media print {
+    body { background: white; }
+    .header { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    .progress-bar-wrap, .btn-row, .success-actions { display: none; }
+    .section { display: block !important; }
+  }
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<div class="header">
+  <div class="header-inner">
+    <div class="header-icon">🧳</div>
+    <div class="header-text">
+      <h1>Attestation de Non-Réparabilité</h1>
+      <p>Service Après-Vente — Bagagerie</p>
+    </div>
+    <div class="badge">SAV Magasin</div>
+  </div>
+</div>
+
+<!-- PROGRESS STEPS -->
+<div class="progress-bar-wrap">
+  <div class="progress-steps">
+    <div class="step-tab active" id="tab-1">
+      <span class="step-num">1</span> Client & Valise
+    </div>
+    <div class="step-tab" id="tab-2">
+      <span class="step-num">2</span> Dommages
+    </div>
+    <div class="step-tab" id="tab-3">
+      <span class="step-num">3</span> Récapitulatif
+    </div>
+  </div>
+</div>
+
+<div class="main">
+
+  <!-- ══════════════════════════════════ ÉTAPE 1 ══ -->
+  <div class="section active" id="section-1">
+    <p class="section-title">Informations client &amp; valise</p>
+    <p class="section-subtitle">Renseignez les coordonnées du client et les caractéristiques de la valise.</p>
+
+    <!-- Infos client -->
+    <div class="grid-2">
+      <div class="field" id="f-nom">
+        <label>Nom du client <span class="req">*</span></label>
+        <input type="text" id="nom" placeholder="DUPONT">
+        <span class="err-msg">Champ obligatoire</span>
+      </div>
+      <div class="field" id="f-prenom">
+        <label>Prénom <span class="req">*</span></label>
+        <input type="text" id="prenom" placeholder="Marie">
+        <span class="err-msg">Champ obligatoire</span>
+      </div>
+      <div class="field" id="f-email">
+        <label>Email client <span class="req">*</span></label>
+        <input type="email" id="email" placeholder="marie.dupont@email.com">
+        <span class="err-msg">Email invalide</span>
+      </div>
+      <div class="field">
+        <label>Téléphone</label>
+        <input type="tel" id="telephone" placeholder="06 12 34 56 78">
+      </div>
+    </div>
+
+    <div class="divider"></div>
+
+    <!-- Infos SAV -->
+    <div class="grid-3">
+      <div class="field" id="f-date">
+        <label>Date du SAV <span class="req">*</span></label>
+        <input type="date" id="date-sav">
+        <span class="err-msg">Champ obligatoire</span>
+      </div>
+      <div class="field" id="f-magasin">
+        <label>Magasin <span class="req">*</span></label>
+        <select id="magasin">
+          <option value="">— Sélectionner —</option>
+          <option>Paris - République</option>
+          <option>Paris - Opéra</option>
+          <option>Lyon - Part-Dieu</option>
+          <option>Lyon - Confluence</option>
+          <option>Marseille - Centre</option>
+          <option>Bordeaux</option>
+          <option>Toulouse</option>
+          <option>Nantes</option>
+          <option>Autre</option>
+        </select>
+        <span class="err-msg">Champ obligatoire</span>
+      </div>
+      <div class="field" id="f-agent">
+        <label>Agent SAV <span class="req">*</span></label>
+        <input type="text" id="agent" placeholder="Prénom NOM">
+        <span class="err-msg">Champ obligatoire</span>
+      </div>
+    </div>
+
+    <div class="divider"></div>
+
+    <!-- Infos valise -->
+    <div class="grid-3">
+      <div class="field" id="f-marque">
+        <label>Marque <span class="req">*</span></label>
+        <input type="text" id="marque" placeholder="ex : Samsonite">
+        <span class="err-msg">Champ obligatoire</span>
+      </div>
+      <div class="field">
+        <label>Modèle</label>
+        <input type="text" id="modele" placeholder="ex : Proxis S">
+      </div>
+      <div class="field">
+        <label>Couleur</label>
+        <input type="text" id="couleur" placeholder="ex : Bleu marine">
+      </div>
+      <div class="field">
+        <label>Taille</label>
+        <select id="taille">
+          <option value="">— Taille —</option>
+          <option>Cabine (S)</option>
+          <option>Moyen (M)</option>
+          <option>Grand (L)</option>
+          <option>Très grand (XL)</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>N° de série / Référence</label>
+        <input type="text" id="serie" placeholder="ex : SA-2024-XXXX">
+      </div>
+      <div class="field">
+        <label>N° de ticket SAV</label>
+        <input type="text" id="ticket" placeholder="auto-généré si vide">
+        <span class="hint">Laissez vide pour auto-génération</span>
+      </div>
+    </div>
+
+    <div class="btn-row">
+      <button class="btn btn-primary" onclick="goToStep(2)">
+        Suivant — Dommages →
+      </button>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════ ÉTAPE 2 ══ -->
+  <div class="section" id="section-2">
+    <p class="section-title">Motifs de non-réparabilité</p>
+    <p class="section-subtitle">Cochez les motifs applicables et décrivez les dommages constatés.</p>
+
+    <div class="motifs-note">
+      ⚠️ Au moins un motif doit être sélectionné pour émettre l'attestation.
+    </div>
+
+    <div class="field full" id="f-motifs">
+      <label>Motifs de non-réparabilité <span class="req">*</span></label>
+      <div class="checkbox-grid">
+        <label class="check-item" onclick="toggleCheck(this)">
+          <input type="checkbox" name="motif" value="Dommages trop importants / irréparables">
+          <div class="check-box">
+            <svg width="10" height="8" viewBox="0 0 10 8" fill="none">
+              <path d="M1 4l3 3 5-6" stroke="white" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </div>
+          <span class="check-label">Dommages trop importants / irréparables</span>
+        </label>
+        <label class="check-item" onclick="toggleCheck(this)">
+          <input type="checkbox" name="motif" value="Coût de réparation supérieur à la valeur du produit">
+          <div class="check-box">
+            <svg width="10" height="8" viewBox="0 0 10 8" fill="none">
+              <path d="M1 4l3 3 5-6" stroke="white" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </div>
+          <span class="check-label">Coût de réparation supérieur à la valeur du produit</span>
+        </label>
+        <label class="check-item" onclick="toggleCheck(this)">
+          <input type="checkbox" name="motif" value="Structure / coque cassée">
+          <div class="check-box">
+            <svg width="10" height="8" viewBox="0 0 10 8" fill="none">
+              <path d="M1 4l3 3 5-6" stroke="white" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </div>
+          <span class="check-label">Structure / coque cassée</span>
+        </label>
+        <label class="check-item" onclick="toggleCheck(this)">
+          <input type="checkbox" name="motif" value="Fermeture éclair irréparable">
+          <div class="check-box">
+            <svg width="10" height="8" viewBox="0 0 10 8" fill="none">
+              <path d="M1 4l3 3 5-6" stroke="white" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </div>
+          <span class="check-label">Fermeture éclair irréparable</span>
+        </label>
+        <label class="check-item" onclick="toggleCheck(this)">
+          <input type="checkbox" name="motif" value="Roulettes irréparables">
+          <div class="check-box">
+            <svg width="10" height="8" viewBox="0 0 10 8" fill="none">
+              <path d="M1 4l3 3 5-6" stroke="white" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </div>
+          <span class="check-label">Roulettes irréparables</span>
+        </label>
+        <label class="check-item" onclick="toggleCheck(this)">
+          <input type="checkbox" name="motif" value="Autre motif (précisé ci-dessous)">
+          <div class="check-box">
+            <svg width="10" height="8" viewBox="0 0 10 8" fill="none">
+              <path d="M1 4l3 3 5-6" stroke="white" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </div>
+          <span class="check-label">Autre motif (précisé ci-dessous)</span>
+        </label>
+      </div>
+      <span class="err-msg" id="motif-err" style="margin-top:8px;">Veuillez sélectionner au moins un motif</span>
+    </div>
+
+    <div class="divider"></div>
+
+    <div class="field full" id="f-description">
+      <label>Description détaillée des dommages <span class="req">*</span></label>
+      <textarea id="description" rows="4" placeholder="Décrivez précisément l'état de la valise, les dommages constatés, et les raisons techniques de la non-réparabilité..."></textarea>
+      <span class="err-msg">Description obligatoire</span>
+    </div>
+
+    <div class="field full">
+      <label>Photos des dommages (optionnel)</label>
+      <div class="photo-drop" id="photo-drop" onclick="document.getElementById('photos').click()">
+        <input type="file" id="photos" multiple accept="image/*" onchange="handlePhotos(event)" style="display:none">
+        <div class="photo-drop-icon">📷</div>
+        <p><strong>Cliquez pour ajouter des photos</strong></p>
+        <p>JPG, PNG — jusqu'à 5 photos</p>
+      </div>
+      <div class="photo-preview" id="photo-preview"></div>
+    </div>
+
+    <div class="btn-row">
+      <button class="btn btn-secondary" onclick="goToStep(1)">← Retour</button>
+      <button class="btn btn-primary" onclick="goToStep(3)">
+        Suivant — Récapitulatif →
+      </button>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════ ÉTAPE 3 ══ -->
+  <div class="section" id="section-3">
+    <p class="section-title">Récapitulatif &amp; validation</p>
+    <p class="section-subtitle">Vérifiez les informations avant d'émettre l'attestation et d'envoyer l'email au client.</p>
+
+    <div class="preview-card">
+      <div class="preview-header">
+        <div class="preview-header-icon">🧳</div>
+        <div>
+          <h3>Attestation de Non-Réparabilité</h3>
+          <p id="preview-ref-header">Référence : en cours de génération…</p>
+        </div>
+      </div>
+      <div class="preview-body">
+        <div class="preview-row">
+          <span class="pk">Client</span>
+          <span class="pv" id="p-client">—</span>
+        </div>
+        <div class="preview-row">
+          <span class="pk">Email</span>
+          <span class="pv" id="p-email">—</span>
+        </div>
+        <div class="preview-row">
+          <span class="pk">Date du SAV</span>
+          <span class="pv" id="p-date">—</span>
+        </div>
+        <div class="preview-row">
+          <span class="pk">Magasin</span>
+          <span class="pv" id="p-magasin">—</span>
+        </div>
+        <div class="preview-row">
+          <span class="pk">Agent SAV</span>
+          <span class="pv" id="p-agent">—</span>
+        </div>
+        <div class="preview-row">
+          <span class="pk">Valise</span>
+          <span class="pv" id="p-valise">—</span>
+        </div>
+        <div class="preview-row">
+          <span class="pk">Motifs</span>
+          <span class="pv">
+            <div class="preview-tags" id="p-motifs"></div>
+          </span>
+        </div>
+        <div class="preview-row">
+          <span class="pk">Description</span>
+          <span class="pv" id="p-description" style="max-width:70%; text-align:left; font-size:12px; color:#6b6359;">—</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="email-preview-box">
+      <h4>Aperçu de l'email client</h4>
+      <div class="email-subject" id="email-subject-preview"></div>
+      <div class="email-body" id="email-body-preview"></div>
+    </div>
+
+    <div class="btn-row">
+      <button class="btn btn-secondary" onclick="goToStep(2)">← Retour</button>
+      <button class="btn btn-danger" onclick="submitForm()">
+        ✅ &nbsp; Émettre l'attestation &amp; envoyer l'email
+      </button>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════ SUCCESS ══ -->
+  <div class="success-screen" id="success-screen">
+    <div class="success-icon">✓</div>
+    <h2>Attestation émise avec succès</h2>
+    <p>L'attestation a été enregistrée et un email a été envoyé au client.</p>
+    <p style="color:#9b9386; font-size:12px;">Référence de l'attestation :</p>
+    <div class="success-ref" id="success-ref">—</div>
+    <div class="success-actions">
+      <button class="btn-outline" onclick="printAttestation()">🖨️ Imprimer l'attestation</button>
+      <button class="btn-outline" onclick="resetForm()">➕ Nouveau dossier SAV</button>
+    </div>
+  </div>
+
+</div><!-- /main -->
+
+<script>
+// ── STATE ──────────────────────────────────────────────────────────
+let currentStep = 1;
+const data = {};
+
+// ── STEP NAVIGATION ────────────────────────────────────────────────
+function goToStep(step) {
+  if (step > currentStep && !validateStep(currentStep)) return;
+
+  // Update tabs
+  for (let i = 1; i <= 3; i++) {
+    const tab = document.getElementById('tab-' + i);
+    tab.className = 'step-tab' + (i === step ? ' active' : (i < step ? ' done' : ''));
+  }
+
+  // Show/hide sections
+  for (let i = 1; i <= 3; i++) {
+    document.getElementById('section-' + i).classList.toggle('active', i === step);
+  }
+
+  if (step === 3) buildPreview();
+  currentStep = step;
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+// ── VALIDATION ─────────────────────────────────────────────────────
+function validateStep(step) {
+  let ok = true;
+
+  if (step === 1) {
+    ok = validateField('nom', v => v.trim().length > 1) & ok;
+    ok = validateField('prenom', v => v.trim().length > 1) & ok;
+    ok = validateField('email', v => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)) & ok;
+    ok = validateField('date-sav', v => v.trim() !== '') & ok;
+    ok = validateField('magasin', v => v !== '') & ok;
+    ok = validateField('agent', v => v.trim().length > 1) & ok;
+    ok = validateField('marque', v => v.trim().length > 1) & ok;
+  }
+
+  if (step === 2) {
+    const motifs = document.querySelectorAll('input[name="motif"]:checked');
+    const motifOk = motifs.length > 0;
+    document.getElementById('f-motifs').classList.toggle('has-error', !motifOk);
+    ok = motifOk & ok;
+
+    ok = validateField('description', v => v.trim().length > 10) & ok;
+  }
+
+  return !!ok;
+}
+
+function validateField(id, test) {
+  const el = document.getElementById(id);
+  const fid = 'f-' + id;
+  const container = document.getElementById(fid);
+  const valid = el && test(el.value);
+  if (container) container.classList.toggle('has-error', !valid);
+  if (el) el.classList.toggle('error', !valid);
+  return valid;
+}
+
+// ── CHECKBOX TOGGLE ────────────────────────────────────────────────
+function toggleCheck(label) {
+  const cb = label.querySelector('input[type="checkbox"]');
+  cb.checked = !cb.checked;
+  label.classList.toggle('checked', cb.checked);
+  document.getElementById('f-motifs').classList.remove('has-error');
+}
+
+// ── PHOTO UPLOAD ───────────────────────────────────────────────────
+function handlePhotos(event) {
+  const files = Array.from(event.target.files).slice(0, 5);
+  const preview = document.getElementById('photo-preview');
+  preview.innerHTML = '';
+  files.forEach(file => {
+    const reader = new FileReader();
+    reader.onload = e => {
+      const img = document.createElement('img');
+      img.src = e.target.result;
+      img.className = 'photo-thumb';
+      preview.appendChild(img);
+    };
+    reader.readAsDataURL(file);
+  });
+}
+
+// ── BUILD PREVIEW ─────────────────────────────────────────────────
+function buildPreview() {
+  const nom = document.getElementById('nom').value.toUpperCase();
+  const prenom = document.getElementById('prenom').value;
+  const email = document.getElementById('email').value;
+  const dateSav = document.getElementById('date-sav').value;
+  const magasin = document.getElementById('magasin').value;
+  const agent = document.getElementById('agent').value;
+  const marque = document.getElementById('marque').value;
+  const modele = document.getElementById('modele').value;
+  const couleur = document.getElementById('couleur').value;
+  const taille = document.getElementById('taille').value;
+  const ticket = document.getElementById('ticket').value || genRef(dateSav, magasin);
+  const description = document.getElementById('description').value;
+
+  const motifs = Array.from(document.querySelectorAll('input[name="motif"]:checked'))
+    .map(cb => cb.value);
+
+  const dateStr = dateSav ? new Date(dateSav).toLocaleDateString('fr-FR', {day:'2-digit',month:'long',year:'numeric'}) : '—';
+  const valiseParts = [marque, modele, couleur, taille].filter(Boolean);
+
+  document.getElementById('preview-ref-header').textContent = 'Référence : ' + ticket;
+  document.getElementById('p-client').textContent = prenom + ' ' + nom;
+  document.getElementById('p-email').textContent = email;
+  document.getElementById('p-date').textContent = dateStr;
+  document.getElementById('p-magasin').textContent = magasin;
+  document.getElementById('p-agent').textContent = agent;
+  document.getElementById('p-valise').textContent = valiseParts.join(' — ') || '—';
+  document.getElementById('p-description').textContent = description.slice(0, 200) + (description.length > 200 ? '…' : '');
+
+  const tagsEl = document.getElementById('p-motifs');
+  tagsEl.innerHTML = '';
+  motifs.forEach(m => {
+    const t = document.createElement('span');
+    t.className = 'preview-tag';
+    t.textContent = m;
+    tagsEl.appendChild(t);
+  });
+
+  // Email preview
+  document.getElementById('email-subject-preview').textContent =
+    `Objet : Attestation de non-réparabilité — Valise ${marque} — Réf. ${ticket}`;
+
+  document.getElementById('email-body-preview').innerHTML =
+    `Madame, Monsieur <strong>${prenom} ${nom}</strong>,<br><br>
+    Suite à l'examen de votre bagage en date du <strong>${dateStr}</strong> dans notre magasin <strong>${magasin}</strong>, nous vous informons que votre valise <strong>${valiseParts.join(' ')}</strong> ne peut malheureusement pas être réparée.<br><br>
+    <strong>Motif(s) :</strong> ${motifs.join(', ')}<br><br>
+    Vous trouverez ci-joint l'attestation officielle de non-réparabilité (réf. <strong>${ticket}</strong>) qui pourra être utilisée auprès de votre assurance ou pour toute démarche ultérieure.<br><br>
+    Cordialement,<br>${agent} — SAV ${magasin}`;
+
+  // Store for submit
+  Object.assign(data, { nom, prenom, email, dateSav, dateStr, magasin, agent, marque, modele, couleur, taille, ticket, motifs, description });
+}
+
+function genRef(dateSav, magasin) {
+  const d = dateSav ? dateSav.replace(/-/g,'').slice(2) : '000000';
+  const m = magasin ? magasin.replace(/[^A-Z]/gi,'').slice(0,3).toUpperCase() : 'SAV';
+  const r = Math.floor(Math.random() * 9000) + 1000;
+  return `SAV-${m}-${d}-${r}`;
+}
+
+// ── SUBMIT ────────────────────────────────────────────────────────
+function submitForm() {
+  // Hide sections, show success
+  for (let i = 1; i <= 3; i++) document.getElementById('section-' + i).classList.remove('active');
+  document.querySelector('.progress-bar-wrap').style.display = 'none';
+  document.getElementById('success-screen').classList.add('visible');
+  document.getElementById('success-ref').textContent = data.ticket;
+
+  // Log to console (to connect with Power Automate webhook / SharePoint / etc.)
+  console.log('[SAV ATTESTATION]', JSON.stringify(data, null, 2));
+
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+// ── PRINT ─────────────────────────────────────────────────────────
+function printAttestation() {
+  // Open a new window with a print-ready attestation
+  const w = window.open('', '_blank');
+  const d = data;
+  w.document.write(`<!DOCTYPE html><html lang="fr"><head>
+  <meta charset="UTF-8">
+  <title>Attestation SAV — ${d.ticket}</title>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <style>
+    body{font-family:'DM Sans',sans-serif;color:#0f1f3d;margin:0;padding:0}
+    .page{max-width:680px;margin:0 auto;padding:40px 50px}
+    .logo-bar{display:flex;justify-content:space-between;align-items:center;border-bottom:2px solid #0f1f3d;padding-bottom:20px;margin-bottom:30px}
+    .logo-bar h1{font-family:'DM Serif Display',serif;font-size:22px;color:#0f1f3d}
+    .logo-bar .ref{font-size:12px;color:#9b9386}
+    .title{text-align:center;margin:30px 0}
+    .title h2{font-family:'DM Serif Display',serif;font-size:28px;border-bottom:none}
+    .title p{font-size:13px;color:#9b9386;margin-top:6px}
+    .block{margin:20px 0}
+    .block-title{font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.06em;color:#9b9386;margin-bottom:10px}
+    .info-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px 20px}
+    .info-row{display:flex;gap:8px;font-size:13px;padding:5px 0;border-bottom:1px solid #f4f2ee}
+    .info-label{color:#9b9386;min-width:130px}
+    .info-value{font-weight:500}
+    .motifs{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
+    .motif-tag{background:#fdf2f0;color:#c0392b;border:1px solid #f0c6c2;padding:4px 12px;border-radius:20px;font-size:12px}
+    .description-box{background:#f8f5ef;border-left:3px solid #c9a84c;padding:14px;border-radius:0 6px 6px 0;font-size:13px;line-height:1.7;color:#1a1a1a;margin-top:8px}
+    .signature-area{margin-top:40px;display:grid;grid-template-columns:1fr 1fr;gap:40px}
+    .sig-box{border-top:1px solid #0f1f3d;padding-top:10px}
+    .sig-label{font-size:11px;color:#9b9386}
+    .footer{margin-top:40px;padding-top:20px;border-top:1px solid #e8e4dc;font-size:10px;color:#9b9386;text-align:center;line-height:1.8}
+    @media print{@page{margin:15mm}}
+  </style></head><body><div class="page">
+  <div class="logo-bar">
+    <h1>🧳 SAV Bagagerie</h1>
+    <div class="ref"><strong>Réf. ${d.ticket}</strong><br>Émise le ${new Date().toLocaleDateString('fr-FR')}</div>
+  </div>
+  <div class="title">
+    <h2>ATTESTATION DE NON-RÉPARABILITÉ</h2>
+    <p>Délivrée par le Service Après-Vente — ${d.magasin}</p>
+  </div>
+  <div class="block">
+    <div class="block-title">Informations client</div>
+    <div class="info-row"><span class="info-label">Nom / Prénom</span><span class="info-value">${d.prenom} ${d.nom}</span></div>
+    <div class="info-row"><span class="info-label">Email</span><span class="info-value">${d.email}</span></div>
+  </div>
+  <div class="block">
+    <div class="block-title">Identification du bagage</div>
+    <div class="info-row"><span class="info-label">Marque</span><span class="info-value">${d.marque}</span></div>
+    <div class="info-row"><span class="info-label">Modèle</span><span class="info-value">${d.modele || '—'}</span></div>
+    <div class="info-row"><span class="info-label">Couleur</span><span class="info-value">${d.couleur || '—'}</span></div>
+    <div class="info-row"><span class="info-label">Taille</span><span class="info-value">${d.taille || '—'}</span></div>
+  </div>
+  <div class="block">
+    <div class="block-title">Motifs de non-réparabilité</div>
+    <div class="motifs">${d.motifs.map(m => `<span class="motif-tag">${m}</span>`).join('')}</div>
+  </div>
+  <div class="block">
+    <div class="block-title">Description des dommages constatés</div>
+    <div class="description-box">${d.description}</div>
+  </div>
+  <div class="signature-area">
+    <div class="sig-box">
+      <div class="sig-label">Agent SAV : <strong>${d.agent}</strong></div>
+    </div>
+    <div class="sig-box">
+      <div class="sig-label">Signature &amp; cachet du magasin</div>
+    </div>
+  </div>
+  <div class="footer">
+    Ce document atteste que le bagage décrit ci-dessus a été examiné et reconnu comme irréparable par notre service après-vente.<br>
+    Il peut être présenté à votre compagnie d'assurance ou utilisé dans le cadre d'un recours.
+  </div>
+  </div></body></html>`);
+  w.document.close();
+  setTimeout(() => { w.focus(); w.print(); }, 500);
+}
+
+// ── RESET ─────────────────────────────────────────────────────────
+function resetForm() {
+  document.getElementById('success-screen').classList.remove('visible');
+  document.querySelector('.progress-bar-wrap').style.display = '';
+  document.querySelectorAll('input, select, textarea').forEach(el => {
+    if (el.type === 'checkbox') el.checked = false;
+    else if (el.type !== 'file') el.value = '';
+  });
+  document.querySelectorAll('.check-item').forEach(el => el.classList.remove('checked'));
+  document.getElementById('photo-preview').innerHTML = '';
+  goToStep(1);
+}
+
+// ── INIT ──────────────────────────────────────────────────────────
+document.getElementById('date-sav').valueAsDate = new Date();
+</script>
+</body>
+</html>
